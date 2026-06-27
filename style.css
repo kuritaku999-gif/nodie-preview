@@ -1,0 +1,567 @@
+/*
+Theme Name: NØDiE
+Theme URI: https://nodie.example.com/
+Author: kuritaku
+Description: NØDiE — 国境を越えたグローバル孤児院ネットワークのための公式テーマ。拠点（孤児院）をカスタム投稿で追加でき、トップページの拠点グリッドと詳細ページが自動生成されます。クリーム×茶×テラコッタ赤の温かいデザイン。
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.5
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: nodie
+*/
+
+/* =========================================================
+   NØDiE - Global Orphanage Network
+   ========================================================= */
+
+:root {
+  --cream-bg:   #FBF7F0;
+  --cream-card: #F5EEE2;
+  --cream-soft: #EFE6D7;
+  --white:      #FFFFFF;
+  --ink:        #4A3D33;
+  --ink-soft:   #7E6E5E;
+  --gold:       #C2A268;
+  --gold-soft:  #D8C4A0;
+  --red:        #C0473B;
+  --red-dark:   #A6392F;
+  --line:       #E7DCCB;
+  --shadow:     0 14px 40px rgba(74, 61, 51, .08);
+  --shadow-sm:  0 6px 18px rgba(74, 61, 51, .07);
+  --radius:     22px;
+  --radius-sm:  14px;
+  --maxw:       1680px;
+  --serif: "Cormorant Garamond", "Times New Roman", serif;
+  --round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--gothic);
+  color: var(--ink);
+  background: var(--cream-bg);
+  line-height: 1.85;
+  font-size: 16px;
+  font-weight: 500;          /* overall slightly bolder text */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+.container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 40px; }
+
+.section { padding: 72px 0; }
+.section--tight { padding: 48px 0; }
+
+/* ---------- Headings ---------- */
+.serif-h {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.sec-head { text-align: center; margin-bottom: 40px; }
+.sec-head .ja {
+  font-family: var(--round);
+  font-size: clamp(20px, 3.4vw, 28px);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.sec-head .ja .accent { color: var(--gold); }
+.sec-head .lead {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--gothic);
+  font-weight: 700;
+  border: none; cursor: pointer;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-size: 15px;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  white-space: nowrap;
+}
+.btn svg { width: 18px; height: 18px; }
+.btn--red { background: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(192, 71, 59, .28); }
+.btn--red:hover { background: var(--red-dark); transform: translateY(-2px); }
+.btn--ghost { background: var(--cream-soft); color: var(--ink); border: 1px solid var(--line); }
+.btn--ghost:hover { background: #fff; transform: translateY(-2px); }
+.btn--sm { padding: 11px 22px; font-size: 14px; }
+.btn--line {
+  background: transparent; border: 1px solid var(--gold); color: var(--ink);
+  padding: 11px 26px;
+}
+.btn--line:hover { background: var(--gold); color: #fff; }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(251, 247, 240, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(231, 220, 203, .7);
+}
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 76px;
+}
+.brand { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.brand img { height: 30px; width: auto; }
+.brand small {
+  font-family: var(--round); font-size: 11px; letter-spacing: .3em;
+  color: var(--ink-soft); font-weight: 700;
+}
+/* Inline nav is hidden — navigation lives in the hamburger drawer (per design) */
+.site-nav { display: none; }
+.site-nav ul { display: flex; gap: 26px; }
+.site-nav a { font-size: 14.5px; font-weight: 500; color: var(--ink); transition: color .2s; }
+.site-nav a:hover { color: var(--red); }
+.header-actions { display: flex; align-items: center; gap: 16px; }
+/* Donation button: always shown to the left of the hamburger */
+.header-actions .btn { display: inline-flex; }
+.hamburger {
+  display: flex; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 6px;
+  position: absolute; top: 50%; right: 28px; transform: translateY(-50%);
+  z-index: 110;
+}
+.hamburger span { width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .25s; }
+.hamburger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.is-open span:nth-child(2) { opacity: 0; }
+.hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile drawer */
+.mobile-nav {
+  display: none;
+  position: fixed; inset: 76px 0 0 0; z-index: 99;
+  background: rgba(251, 247, 240, .98);
+  backdrop-filter: blur(10px);
+  padding: 30px 24px;
+}
+.mobile-nav.is-open { display: block; }
+.mobile-nav ul { display: flex; flex-direction: column; gap: 4px; }
+.mobile-nav a {
+  display: block; padding: 16px 8px; font-family: var(--round); font-weight: 700;
+  font-size: 18px; border-bottom: 1px solid var(--line);
+}
+.mobile-nav .btn { margin-top: 24px; width: 100%; justify-content: center; }
+
+/* Front page: transparent header overlaying the hero (no solid bar) */
+.home .site-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  background: linear-gradient(to bottom, rgba(251,247,240,.55), rgba(251,247,240,0));
+  backdrop-filter: none;
+  border-bottom: none;
+}
+
+/* =========================================================
+   HERO (top page)
+   ========================================================= */
+.hero {
+  position: relative;
+  width: 100%;              /* keep width definite so max-height never shrinks it (no right gap on wide screens) */
+  background-color: var(--cream-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  aspect-ratio: 16 / 8.2;   /* matches the cropped hero banner → kids fill, no empty side */
+  max-height: 86vh;
+  display: flex; align-items: center;
+}
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
+  background: linear-gradient(to bottom, rgba(251,247,240,0), var(--cream-bg));
+}
+.hero__inner { position: relative; z-index: 2; }
+.hero__title {
+  font-family: var(--round);
+  font-weight: 700;
+  font-size: clamp(38px, 6vw, 62px);
+  line-height: 1.28;
+  letter-spacing: .02em;
+}
+.hero__sub {
+  margin-top: 26px;
+  font-size: clamp(15px, 1.6vw, 17px);
+  color: #5e5042;
+  line-height: 2.1;
+}
+
+/* =========================================================
+   GLOBAL BASES (cards)
+   ========================================================= */
+.bases { background: linear-gradient(to bottom, var(--cream-bg), #F7F0E5); }
+.bases__grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;
+}
+.base-card {
+  background: var(--white); border-radius: var(--radius-sm);
+  overflow: hidden; box-shadow: var(--shadow-sm);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.base-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+/* Country name + flag as a header bar on top of the card */
+.base-card__head {
+  display: flex; align-items: center; gap: 9px;
+  padding: 15px 18px 12px;
+  font-family: var(--round); font-weight: 700; font-size: 16px;
+}
+.base-card__head img {
+  width: 26px; height: 18px; border-radius: 3px; object-fit: cover;
+  aspect-ratio: auto; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.base-card__photo { position: relative; aspect-ratio: 4 / 3; }
+.base-card__photo > img { width: 100%; height: 100%; object-fit: cover; }
+.base-card__body { padding: 16px 18px 20px; }
+.base-card__desc { font-size: 13px; color: var(--ink-soft); line-height: 1.8; text-align: center; }
+
+/* =========================================================
+   BELIEF / NAME STORY
+   ========================================================= */
+.card-panel {
+  background: var(--cream-card); border-radius: var(--radius);
+  padding: 36px; box-shadow: var(--shadow-sm);
+}
+/* Belief + Name Story joined into one panel with a vertical divider */
+.belief-namestory {
+  display: grid; grid-template-columns: 0.85fr 1.7fr; gap: 0;
+  align-items: stretch; padding: 0; overflow: hidden;
+}
+.bn-belief {
+  padding: 48px 40px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+}
+.bn-namestory { padding: 48px 44px; border-left: 1px solid var(--line); }
+.panel-icon { width: 30px; height: 30px; }
+.panel-title {
+  font-family: var(--serif); font-size: clamp(30px, 3.4vw, 40px); font-weight: 700;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  color: var(--ink);
+}
+.belief-text { color: #5e5042; font-size: 15px; line-height: 2.1; }
+.bn-belief .panel-title { flex-direction: column; gap: 10px; justify-content: center; margin-bottom: 14px; }
+.bn-belief .panel-icon { width: 40px; height: 40px; }
+/* Optional belief photo (only shown if set via Customizer) */
+.belief-photo {
+  margin-top: 22px; border-radius: var(--radius-sm); overflow: hidden;
+  aspect-ratio: 16 / 9; width: 100%; max-width: 320px;
+}
+.belief-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* PC: keep "Our Belief" heading and no belief photo (tablet swaps these in) */
+.pt-tablet { display: none; }
+.bn-belief__photo { display: none; }
+
+/* Name Story */
+.namestory__head { text-align: center; margin-bottom: 26px; }
+.namestory__head h3 { font-family: var(--serif); font-size: clamp(30px, 3.4vw, 40px); font-weight: 700; }
+.namestory__head p { color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+.namestory__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.ns-item { text-align: center; }
+.ns-item img { width: 56px; height: 56px; margin: 6px auto 12px; object-fit: contain; }
+.ns-item .ns-key { font-family: var(--serif); font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+.ns-item .ns-word { font-family: var(--round); font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.ns-item .ns-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+/* =========================================================
+   STORY / PROMISE
+   ========================================================= */
+.story-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.story-card {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  min-height: 240px; display: flex; align-items: center;
+  color: #fff; box-shadow: var(--shadow-sm);
+}
+.story-card img.bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+}
+.story-card .veil { position: absolute; inset: 0; z-index: 1; }
+/* Both story cards: cream background with photo on the right (matches design) */
+.story-card--story, .story-card--promise { background: var(--cream-card); color: var(--ink); }
+.story-card--story img.bg, .story-card--promise img.bg { left: auto; right: 0; width: 46%; }
+.story-card--story .veil, .story-card--promise .veil { background: linear-gradient(90deg, var(--cream-card) 52%, rgba(245,238,226,0) 82%); }
+.story-card__inner { position: relative; z-index: 2; padding: 34px 36px; max-width: 60%; }
+.story-card .story-card__label { font-family: var(--serif); font-size: clamp(30px, 3.4vw, 40px); font-weight: 700; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--ink); }
+.story-card .story-card__label svg { width: 30px; height: 30px; }
+.story-card__inner p { font-size: 14.5px; line-height: 2; }
+.story-card--promise .promise-big { font-family: var(--round); font-weight: 700; font-size: clamp(22px, 3vw, 30px); line-height: 1.5; }
+.story-card--promise .promise-eyebrow { font-family: var(--serif); color: var(--ink); font-size: clamp(30px, 3.4vw, 40px); font-weight: 700; letter-spacing: .02em; margin-bottom: 14px; }
+
+/* =========================================================
+   WORLDWIDE
+   ========================================================= */
+.worldwide { background: #F7F0E5; }
+.ww-grid { display: grid; grid-template-columns: 0.8fr 1.1fr 1.05fr; gap: 30px; align-items: center; }
+.ww-left .panel-title { margin-bottom: 14px; }
+.ww-lead { font-family: var(--round); font-weight: 700; font-size: 19px; color: var(--ink) !important; margin-bottom: 10px !important; }
+.ww-left p { color: #5e5042; font-size: 15px; line-height: 2; margin-bottom: 22px; }
+.ww-map { border-radius: var(--radius); overflow: hidden; }
+.ww-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.ww-stats__head { grid-column: 1 / -1; font-family: var(--round); font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+.stat {
+  background: var(--white); border-radius: var(--radius-sm); padding: 16px 16px;
+  display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+}
+.stat__note { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.stat__icon { width: 34px; height: 34px; flex: none; color: var(--gold); }
+.stat__label { font-size: 12px; color: var(--ink-soft); }
+.stat__num { font-family: var(--round); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.stat__num small { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+
+/* =========================================================
+   CTA BANNER
+   ========================================================= */
+.cta-banner {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  background: var(--cream-card); box-shadow: var(--shadow);
+  min-height: 300px; display: flex; align-items: center;
+}
+.cta-banner__photo { position: absolute; top: 0; left: 0; bottom: 0; width: 52%; }
+.cta-banner__photo img { width: 100%; height: 100%; object-fit: cover; }
+.cta-banner__photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(245,238,226,0) 42%, var(--cream-card) 90%);
+}
+.cta-banner__body { position: relative; z-index: 2; width: 58%; margin-left: 42%; padding: 40px 48px; }
+.cta-banner__title { font-family: var(--round); font-weight: 700; font-size: clamp(22px, 3vw, 30px); margin-bottom: 8px; }
+.cta-banner__sub { color: #5e5042; font-size: 15px; margin-bottom: 24px; }
+.cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* =========================================================
+   BELIEVERS (NØDiEの想い / 仲間たち)
+   ========================================================= */
+/* Tablet/mobile-only section (hidden on PC to keep the approved desktop layout) */
+.believers { display: none; background: linear-gradient(to bottom, #F7F0E5, var(--cream-bg)); }
+.believers-head { margin-bottom: 30px; }
+.believers-head h2 { font-family: var(--round); font-weight: 700; font-size: clamp(22px, 4vw, 28px); color: var(--ink); }
+.believers-head p { color: var(--ink-soft); font-size: 14px; margin-top: 6px; }
+.believers-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: 28px 16px; justify-items: center;
+}
+.believer { width: 100%; max-width: 130px; text-align: center; }
+.believer img {
+  width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
+  margin: 0 auto 10px; box-shadow: var(--shadow-sm);
+  border: 3px solid #fff;
+}
+.believer .b-name { font-weight: 700; font-size: 13.5px; }
+.believer .b-loc { font-size: 11.5px; color: var(--ink-soft); }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.site-footer { background: var(--cream-card); border-top: 1px solid var(--line); padding: 30px 0; }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.site-footer .brand img { height: 26px; }
+.site-footer .copy { font-size: 12.5px; color: var(--ink-soft); }
+.socials { display: flex; gap: 14px; }
+.socials a { width: 34px; height: 34px; border-radius: 50%; background: var(--cream-soft); display: grid; place-items: center; color: var(--ink); transition: .2s; }
+.socials a:hover { background: var(--red); color: #fff; }
+.socials svg { width: 16px; height: 16px; }
+
+/* =========================================================
+   DETAIL PAGE
+   ========================================================= */
+.breadcrumb { padding: 16px 0; font-size: 13px; color: var(--ink-soft); }
+.breadcrumb a:hover { color: var(--red); }
+.breadcrumb .sep { margin: 0 8px; color: var(--gold-soft); }
+
+.detail-hero {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  min-height: 360px; display: flex; align-items: center; color: #fff;
+}
+.detail-hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.detail-hero .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(50,40,32,.75) 0%, rgba(50,40,32,.35) 60%, rgba(50,40,32,.1) 100%); }
+.detail-hero__inner { position: relative; z-index: 2; padding: 44px; }
+.detail-hero__title { font-family: var(--round); font-weight: 700; font-size: clamp(28px, 4.5vw, 44px); }
+.detail-hero__en { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--gold-soft); margin: 4px 0 16px; }
+.detail-hero__lead { font-size: clamp(15px, 1.8vw, 18px); line-height: 1.9; }
+
+.stats-card {
+  background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+  margin: -50px auto 0; position: relative; z-index: 5; max-width: 760px;
+  padding: 10px 32px;
+}
+.stats-card ul { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stats-card li { padding: 22px 14px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--line); }
+.stats-card li:last-child { border-right: none; }
+.stats-card .s-label { font-size: 12.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+.stats-card .s-label svg { width: 16px; height: 16px; color: var(--gold); }
+.stats-card .s-val { font-family: var(--round); font-weight: 700; font-size: 22px; }
+.stats-card .s-val small { font-size: 13px; font-weight: 500; }
+
+.block-title { font-family: var(--round); font-weight: 700; font-size: 22px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.block-title .bar { width: 6px; height: 22px; background: var(--gold); border-radius: 3px; }
+
+.about-text { color: #5e5042; font-size: 15px; line-height: 2.1; max-width: 760px; }
+.about-text p { margin-bottom: 1em; }
+.thumb-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.thumb-row img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); width: 100%; }
+.center-btn { text-align: center; margin-top: 24px; }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.gallery-grid img { aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius-sm); width: 100%; }
+
+.usage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.usage-item { background: var(--white); border-radius: var(--radius-sm); padding: 26px 18px; text-align: center; box-shadow: var(--shadow-sm); }
+.usage-item .u-icon { width: 44px; height: 44px; margin: 0 auto 12px; color: var(--gold); }
+.usage-item .u-name { font-weight: 700; font-size: 14.5px; }
+
+.need-box { background: var(--cream-card); border-radius: var(--radius); padding: 36px; text-align: center; }
+.need-box h3 { font-family: var(--round); font-weight: 700; font-size: 20px; margin-bottom: 12px; }
+.need-box p { color: #5e5042; font-size: 15px; margin-bottom: 22px; }
+
+.owner { display: grid; grid-template-columns: 280px 1fr; gap: 36px; align-items: start; }
+.owner__photo img { border-radius: var(--radius); width: 100%; aspect-ratio: 1 / 1; object-fit: cover; box-shadow: var(--shadow-sm); }
+/* Left = photo, right = name + text + quote */
+.owner__eyebrow { color: var(--gold); font-size: 13px; letter-spacing: .1em; margin-bottom: 6px; }
+.owner__name { font-family: var(--round); font-weight: 700; font-size: 24px; }
+.owner__name small { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-soft); display: block; margin-top: 4px; }
+.owner__text { color: #5e5042; font-size: 14.5px; line-height: 2.1; margin: 16px 0; }
+.owner__quote { font-family: var(--round); font-weight: 700; font-size: 19px; color: var(--red); }
+
+.supporters-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 16px; max-width: 760px; margin: 0 auto; }
+.sup-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.sup-item img { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; }
+.sup-item .sup-name { font-weight: 700; font-size: 14px; }
+.sup-item .sup-loc { font-size: 12px; color: var(--ink-soft); }
+
+.detail-cta {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  background: var(--cream-card); box-shadow: var(--shadow);
+  min-height: 300px; display: flex; align-items: center;
+}
+.detail-cta__photo { position: absolute; top: 0; left: 0; bottom: 0; width: 50%; }
+.detail-cta__photo img { width: 100%; height: 100%; object-fit: cover; }
+.detail-cta__photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(245,238,226,0) 42%, var(--cream-card) 90%);
+}
+.detail-cta__body { position: relative; z-index: 2; width: 60%; margin-left: 40%; padding: 40px 48px; }
+.detail-cta__title { font-family: var(--round); font-weight: 700; font-size: clamp(20px, 2.6vw, 26px); margin-bottom: 22px; line-height: 1.6; }
+
+/* ---------- Archive (拠点一覧) ---------- */
+.archive-head { text-align: center; margin: 40px 0; }
+.archive-head h1 { font-family: var(--round); font-weight: 700; font-size: clamp(26px, 4vw, 36px); }
+.archive-head p { color: var(--ink-soft); margin-top: 10px; }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 980px) {
+  /* Show donation button next to the hamburger (matches tablet/SP design) */
+  .header-actions .btn { display: inline-flex; }
+  /* Art direction: hero swaps to the 3-children photo on tablet/mobile (set in front-page.php) */
+  .hero { aspect-ratio: auto; min-height: 66vh; max-height: none; background-position: center top; }
+  /* Bases stay a 4-column grid on tablet (no horizontal scroll) */
+  .bases__grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    overflow: visible;
+  }
+
+  /* Header: hamburger sits next to the donation button (no overlap) */
+  .hamburger { position: static; transform: none; }
+
+  /* Bases cards: photo on top, country name below, no description (tablet design) */
+  .base-card { display: flex; flex-direction: column; }
+  .base-card__photo { order: 1; }
+  .base-card__head { order: 2; justify-content: center; text-align: center; padding: 13px 14px 15px; }
+  .base-card__body { display: none; }
+
+  /* Belief: full width with photo on the right; Name Story hidden on tablet */
+  .belief-namestory { grid-template-columns: 1fr; }
+  .bn-namestory { display: none; }
+  /* Belief: text on cream that blends seamlessly into the photo — looks like one single image */
+  .bn-belief { display: block; position: relative; text-align: left; padding: 46px 48px; min-height: 320px; overflow: hidden; }
+  .bn-belief .panel-title { flex-direction: row; justify-content: flex-start; gap: 12px; text-align: left; margin-bottom: 16px; }
+  .bn-belief .belief-text { text-align: left; }
+  .bn-belief__text { position: relative; z-index: 2; max-width: 58%; }
+  .pt-pc { display: none; }
+  .pt-tablet { display: inline; }
+  .bn-belief__photo {
+    display: block; position: absolute; top: 0; right: 0; bottom: 0;
+    width: 54%; border-radius: 0; aspect-ratio: auto; z-index: 0;
+  }
+  .bn-belief__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .bn-belief__photo::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, #F5EEE2 0%, rgba(245,238,226,.92) 22%, rgba(245,238,226,.35) 55%, rgba(245,238,226,0) 80%);
+  }
+
+  /* Worldwide: text + map side by side, stats hidden (tablet design) */
+  .ww-grid { grid-template-columns: 1.05fr 0.95fr; }
+  .ww-map { order: 0; }
+  .ww-stats { display: none; }
+
+  /* Supporters section shown on tablet/mobile */
+  .believers { display: block; }
+
+  /* Story / Promise: shrink the big serif labels so they fit the narrower cards */
+  .story-row { grid-template-columns: 1.4fr 1fr; }
+  .story-card__inner { max-width: 72%; padding: 26px 26px; }
+  .story-card .story-card__label { font-size: 20px; }
+  .story-card .story-card__label svg { width: 22px; height: 22px; }
+  .story-card--promise .promise-eyebrow { font-size: 18px; }
+  .story-card--promise .promise-big { font-size: 22px; }
+}
+
+@media (max-width: 760px) {
+  .section { padding: 52px 0; }
+  .belief-namestory { grid-template-columns: 1fr; }
+  .bn-namestory { border-left: none; border-top: 1px solid var(--line); }
+  .story-row { grid-template-columns: 1fr; }
+  .story-card__inner { max-width: 62%; }
+  .story-card--story img.bg, .story-card--promise img.bg { width: 42%; }
+  .cta-banner, .detail-cta { display: block; min-height: 0; }
+  .cta-banner__photo, .detail-cta__photo { position: static; width: 100%; height: 200px; }
+  .cta-banner__photo::after, .detail-cta__photo::after { display: none; }
+  .cta-banner__body, .detail-cta__body { width: 100%; margin-left: 0; padding: 32px 28px; }
+  /* Stats become a vertical table (one row per item: label left, value right) */
+  .stats-card ul { grid-template-columns: 1fr; }
+  .stats-card li { flex-direction: row; justify-content: space-between; align-items: center; border-right: none; border-bottom: 1px solid var(--line); padding: 15px 6px; }
+  .stats-card li:last-child { border-bottom: none; }
+  .stats-card .s-label { font-size: 14px; }
+  .stats-card .s-val { font-size: 21px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .usage-grid { grid-template-columns: repeat(2, 1fr); }
+  .supporters-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { min-height: 58vh; }
+  /* Owner stacks (photo top, text bottom) only on phone */
+  .owner { grid-template-columns: 1fr; gap: 22px; }
+  .owner__photo { max-width: 240px; }
+}
+
+/* Phone: bases drop to 2 columns, supporters to 3 columns (2 rows × 3) */
+@media (max-width: 600px) {
+  .bases__grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .believers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 6px; }
+  .believer { max-width: 100%; word-break: break-word; }
+  .believer img { width: 76px; height: 76px; }
+  .believer .b-name { font-size: 12px; }
+  .believer .b-loc { font-size: 11px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+  .card-panel { padding: 26px 22px; }
+  .thumb-row { grid-template-columns: repeat(3, 1fr); }
+  .supporters-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Keep donation button usable on small screens */
+  .site-header__inner { height: 64px; }
+  .header-actions .btn { padding: 9px 14px; font-size: 13px; }
+  .brand small { display: none; }
+}
